@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "chunkfold",
+  "version": "${version}",
+  "name": "Chunkfold",
+  "description": "Own storage engine for Minecraft worlds: world data lives in a content store instead of Anvil region files, with explicit export back to vanilla.",
+  "authors": [
+    "Chunkfold"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.chunkfold.fabric.ChunkfoldMod"
+    ]
+  },
+  "mixins": [
+    "chunkfold.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

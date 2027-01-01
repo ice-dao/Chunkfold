@@ -1,0 +1,73 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'java'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+}
+
+loom {
+    mixin {
+        defaultRefmapName = "chunkfold.refmap.json"
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // zstd codec from core, nested into the mod jar at build time
+    implementation "com.github.luben:zstd-jni:1.5.7-29"
+    include "com.github.luben:zstd-jni:1.5.7-29"
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs += ['../core/src/main/java']
+        }
+    }
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    it.options.release = 21
+}
+
+jar {
+    from("../LICENSE") {
+        rename { "${it}_chunkfold" }
+    }
+}
+
+// Copies the production (intermediary-remapped) mod jar into ../dist with the loader/version in its name.
+tasks.register('distJar', Copy) {
+    dependsOn 'remapJar'
+    from(layout.buildDirectory.file("libs/${archives_base_name}-${project.mod_version}.jar"))
+    into(layout.projectDirectory.dir('../dist'))
+    rename { "chunkfold-${project.mod_version}-fabric-${project.minecraft_version}.jar" }
+}
+tasks.named('build').configure { finalizedBy 'distJar' }
